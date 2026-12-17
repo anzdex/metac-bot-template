@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+import os
 import logging
 from datetime import datetime, timezone
 from typing import Literal
@@ -718,17 +719,42 @@ if __name__ == "__main__":
         folder_to_save_reports_to=None,
         skip_previously_forecasted_questions=True,
         extra_metadata_in_explanation=True,
-        # llms={
-        #     "default": GeneralLlm(
-        #         model="openrouter/openai/gpt-4o",
-        #         temperature=0.3,
-        #         timeout=40,
-        #         allowed_tries=2,
-        #     ),
-        #     "summarizer": "openai/gpt-4o-mini",
-        #     "researcher": "asknews/news-summaries",
-        #     "parser": "openai/gpt-4o-mini",
-        # },
+        llms={
+            # AMD Token Lab (OpenAI-compatible, free beta for AMD AI
+            # Developer Program members) instead of OpenRouter.
+            "default": GeneralLlm(
+                model="openai/DeepSeek-V4.1-Flash",
+                base_url="https://api.tokenlab.amd.com/v1",
+                api_key=os.environ.get("TOKENLAB_API_KEY"),
+                temperature=0.3,
+                timeout=240,
+                allowed_tries=2,
+            ),
+            "summarizer": GeneralLlm(
+                model="openai/Gemma-4-31B-IT",
+                base_url="https://api.tokenlab.amd.com/v1",
+                api_key=os.environ.get("TOKENLAB_API_KEY"),
+                temperature=0.3,
+                timeout=180,
+                allowed_tries=2,
+            ),
+            "researcher": GeneralLlm(
+                model="openai/DeepSeek-V4.1-Flash",
+                base_url="https://api.tokenlab.amd.com/v1",
+                api_key=os.environ.get("TOKENLAB_API_KEY"),
+                temperature=0.3,
+                timeout=240,
+                allowed_tries=2,
+            ),
+            "parser": GeneralLlm(
+                model="openai/Gemma-4-31B-IT",
+                base_url="https://api.tokenlab.amd.com/v1",
+                api_key=os.environ.get("TOKENLAB_API_KEY"),
+                temperature=0.0,
+                timeout=180,
+                allowed_tries=2,
+            ),
+        },
     )
 
     # Per-mode tournament URL shown in the summary banner footer. These
