@@ -47,6 +47,29 @@ dotenv.load_dotenv()
 logger = logging.getLogger(__name__)
 
 
+_tokenlab_semaphore: asyncio.Semaphore | None = None
+_tokenlab_semaphore_loop: asyncio.AbstractEventLoop | None = None
+
+
+class TokenLabLlm(GeneralLlm):
+    """GeneralLlm with a process-wide cap for Token Lab's per-key limit.
+
+    Token Lab allows at most 4 concurrent requests per key. The framework
+    forecasts questions in parallel, so limiting predictions per question is
+    not enough: every LLM role shares this semaphore, capped at 3 to leave
+    one slot of headroom.
+    """
+
+    async def invoke(self, *args, **kwargs):
+        global _tokenlab_semaphore, _tokenlab_semaphore_loop
+        loop = asyncio.get_running_loop()
+        if _tokenlab_semaphore is None or _tokenlab_semaphore_loop is not loop:
+            _tokenlab_semaphore = asyncio.Semaphore(3)
+            _tokenlab_semaphore_loop = loop
+        async with _tokenlab_semaphore:
+            return await super().invoke(*args, **kwargs)
+
+
 class FallTemplateBot2026(ForecastBot):
     """
     This is the template bot for the Fall 2026 FutureEval Bot Tournament.
@@ -722,7 +745,7 @@ if __name__ == "__main__":
         llms={
             # AMD Token Lab (OpenAI-compatible, free beta for AMD AI
             # Developer Program members) instead of OpenRouter.
-            "default": GeneralLlm(
+            "default": TokenLabLlm(
                 model="openai/DeepSeek-V4.1-Flash",
                 base_url="https://api.tokenlab.amd.com/v1",
                 api_key=os.environ.get("TOKENLAB_API_KEY"),
@@ -730,7 +753,7 @@ if __name__ == "__main__":
                 timeout=240,
                 allowed_tries=3,
             ),
-            "summarizer": GeneralLlm(
+            "summarizer": TokenLabLlm(
                 model="openai/Gemma-4-31B-IT",
                 base_url="https://api.tokenlab.amd.com/v1",
                 api_key=os.environ.get("TOKENLAB_API_KEY"),
@@ -738,7 +761,7 @@ if __name__ == "__main__":
                 timeout=180,
                 allowed_tries=3,
             ),
-            "researcher": GeneralLlm(
+            "researcher": TokenLabLlm(
                 model="openai/DeepSeek-V4.1-Flash",
                 base_url="https://api.tokenlab.amd.com/v1",
                 api_key=os.environ.get("TOKENLAB_API_KEY"),
@@ -746,7 +769,7 @@ if __name__ == "__main__":
                 timeout=240,
                 allowed_tries=3,
             ),
-            "parser": GeneralLlm(
+            "parser": TokenLabLlm(
                 model="openai/Gemma-4-31B-IT",
                 base_url="https://api.tokenlab.amd.com/v1",
                 api_key=os.environ.get("TOKENLAB_API_KEY"),
