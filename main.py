@@ -754,7 +754,7 @@ if __name__ == "__main__":
                 allowed_tries=3,
             ),
             "summarizer": TokenLabLlm(
-                model="openai/Gemma-4-31B-IT",
+                model="openai/DeepSeek-V4.1-Flash",  # Gemma-4-31B-IT was at capacity 18 Dec, killing parser calls; DeepSeek worked
                 base_url="https://api.tokenlab.amd.com/v1",
                 api_key=os.environ.get("TOKENLAB_API_KEY"),
                 temperature=0.3,
@@ -770,7 +770,7 @@ if __name__ == "__main__":
                 allowed_tries=3,
             ),
             "parser": TokenLabLlm(
-                model="openai/Gemma-4-31B-IT",
+                model="openai/DeepSeek-V4.1-Flash",  # Gemma-4-31B-IT was at capacity 18 Dec, killing parser calls; DeepSeek worked
                 base_url="https://api.tokenlab.amd.com/v1",
                 api_key=os.environ.get("TOKENLAB_API_KEY"),
                 temperature=0.0,
