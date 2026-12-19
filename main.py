@@ -56,15 +56,15 @@ class TokenLabLlm(GeneralLlm):
 
     Token Lab allows at most 4 concurrent requests per key. The framework
     forecasts questions in parallel, so limiting predictions per question is
-    not enough: every LLM role shares this semaphore, capped at 3 to leave
-    one slot of headroom.
+    not enough: every LLM role shares this semaphore, capped at 2 after a
+    scheduled run hit Token Lab rate limits (model at capacity) at cap 3.
     """
 
     async def invoke(self, *args, **kwargs):
         global _tokenlab_semaphore, _tokenlab_semaphore_loop
         loop = asyncio.get_running_loop()
         if _tokenlab_semaphore is None or _tokenlab_semaphore_loop is not loop:
-            _tokenlab_semaphore = asyncio.Semaphore(3)
+            _tokenlab_semaphore = asyncio.Semaphore(2)
             _tokenlab_semaphore_loop = loop
         async with _tokenlab_semaphore:
             return await super().invoke(*args, **kwargs)
